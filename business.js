@@ -1,45 +1,55 @@
 const persistence = require('./persistence')
 
 /**
- * Find a photo by ID with user access control
+ * Authenticate a user by username and password.
+ * @param {string} username - The username of the user
+ * @param {string} password - The password of the user
+ * @returns {Promise<Object|null>} The user object if login succeeds, otherwise null
+ */
+async function login(username, password) {
+    return await persistence.findUser(username, password)
+}
+
+/**
+ * Find a photo by ID if the logged-in user is the owner.
  * @param {number} id - The ID of the photo
- * @param {Object} user - The current user
- * @returns {Promise<Object|null>} The photo object if authorized, otherwise null
+ * @param {Object} user - The currently logged-in user
+ * @returns {Promise<Object|null>} The photo object if access is allowed, otherwise null
  */
 async function findPhotoByIdBusiness(id, user) {
     let photo = await persistence.findPhotoById(id)
-    if (photo && (photo.owner === user.id || user.isAdmin)) {
+    if (photo && photo.owner && photo.owner === user.id) {
         return photo
     }
     return null
 }
 
 /**
- * Update photo details with access control
+ * Update details of a photo if the logged-in user is the owner.
  * @param {number} id - The ID of the photo
- * @param {Object} newDetails - The new details
- * @param {Object} user - The current user
- * @returns {Promise<Object|null>} Updated photo if authorized, otherwise null
+ * @param {Object} newDetails - The new details to update
+ * @param {Object} user - The currently logged-in user
+ * @returns {Promise<Object|null>} The updated photo object if access is allowed, otherwise null
  */
 async function updatePhotoDetailsBusiness(id, newDetails, user) {
     let photo = await persistence.findPhotoById(id)
-    if (photo && (photo.owner === user.id || user.isAdmin)) {
+    if (photo && photo.owner && photo.owner === user.id) {
         return await persistence.updatePhotoDetails(id, newDetails)
     }
     return null
 }
 
 /**
- * Find an album by name
- * @param {string} name - The album name
- * @returns {Promise<Object|null>} The album object or null
+ * Find an album by its name.
+ * @param {string} name - The name of the album
+ * @returns {Promise<Object|null>} The album object including its photos, otherwise null
  */
 async function findAlbumByNameBusiness(name) {
-    let album = await persistence.findAlbumByName(name)
-    return album
+    return await persistence.findAlbumByName(name)
 }
 
 module.exports = {
+    login,
     findPhotoByIdBusiness,
     updatePhotoDetailsBusiness,
     findAlbumByNameBusiness

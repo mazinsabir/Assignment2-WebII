@@ -1,20 +1,47 @@
 const fs = require('fs').promises
 
+/**
+ * Load all photos from the JSON file.
+ * @returns {Promise<Array>} Array of photo objects
+ */
 async function loadPhotosFromJson() {
     let raw = await fs.readFile('photos.json', 'utf8')
     return JSON.parse(raw)
 }
 
+/**
+ * Save the given list of photos back into the JSON file.
+ * @param {Array} photos - Array of photo objects
+ * @returns {Promise<void>}
+ */
 async function savePhotosToJson(photos) {
     let json = JSON.stringify(photos, null, 4)
     await fs.writeFile('photos.json', json, 'utf8')
 }
 
+/**
+ * Load all albums from the JSON file.
+ * @returns {Promise<Array>} Array of album objects
+ */
 async function loadAlbumsFromJson() {
     let raw = await fs.readFile('albums.json', 'utf8')
     return JSON.parse(raw)
 }
 
+/**
+ * Load all users from the JSON file.
+ * @returns {Promise<Array>} Array of user objects
+ */
+async function loadUsersFromJson() {
+    let raw = await fs.readFile('users.json', 'utf8')
+    return JSON.parse(raw)
+}
+
+/**
+ * Find a photo by its ID.
+ * @param {number} id - The ID of the photo
+ * @returns {Promise<Object|null>} The photo object if found, otherwise null
+ */
 async function findPhotoById(id) {
     let photos = await loadPhotosFromJson()
     for (let i = 0; i < photos.length; i++) {
@@ -25,6 +52,12 @@ async function findPhotoById(id) {
     return null
 }
 
+/**
+ * Update details of a photo by ID.
+ * @param {number} id - The ID of the photo
+ * @param {Object} newDetails - The new details to update
+ * @returns {Promise<Object|null>} The updated photo object if found, otherwise null
+ */
 async function updatePhotoDetails(id, newDetails) {
     let photos = await loadPhotosFromJson()
     for (let i = 0; i < photos.length; i++) {
@@ -40,15 +73,14 @@ async function updatePhotoDetails(id, newDetails) {
 }
 
 /**
- * Find album by name and return its details + photos inside
- * @param {string} name - Album name
- * @returns {Promise<Object|null>} Album with photo list
+ * Find an album by its name and include all its photos.
+ * @param {string} name - The album name
+ * @returns {Promise<Object|null>} Album object with a `photos` array if found, otherwise null
  */
 async function findAlbumByName(name) {
     let albums = await loadAlbumsFromJson()
     let photos = await loadPhotosFromJson()
 
-    // First, find album object by name
     let album = null
     for (let i = 0; i < albums.length; i++) {
         if (albums[i].name.toLowerCase() === name.toLowerCase()) {
@@ -61,7 +93,6 @@ async function findAlbumByName(name) {
         return null
     }
 
-    // Collect all photos that belong to this album
     let albumPhotos = []
     for (let i = 0; i < photos.length; i++) {
         let photoAlbums = photos[i].albums
@@ -77,11 +108,29 @@ async function findAlbumByName(name) {
     return album
 }
 
+/**
+ * Find a user by username and password.
+ * @param {string} username - The username
+ * @param {string} password - The password
+ * @returns {Promise<Object|null>} The user object if credentials match, otherwise null
+ */
+async function findUser(username, password) {
+    let users = await loadUsersFromJson()
+    for (let i = 0; i < users.length; i++) {
+        if (users[i].username === username && users[i].password === password) {
+            return users[i]
+        }
+    }
+    return null
+}
+
 module.exports = {
     loadPhotosFromJson,
     savePhotosToJson,
     loadAlbumsFromJson,
+    loadUsersFromJson,
     findPhotoById,
     updatePhotoDetails,
-    findAlbumByName
+    findAlbumByName,
+    findUser
 }
